@@ -49,7 +49,7 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const request = error.config as RetriableRequest | undefined;
     if (request?.sessionEpoch !== sessionEpoch) return Promise.reject(new axios.CanceledError("Session changed"));
-    const path = request?.url ? new URL(request.url, environment.apiBaseUrl).pathname : "";
+    const path = request?.url ? new URL(request.url, new URL(environment.apiBaseUrl, "http://localhost")).pathname : "";
     const lifecycleEndpoint = authLifecyclePaths.find((endpoint) => path.endsWith(endpoint));
     const refreshAllowed = request && !request.skipAuthRefresh && !request._refreshAttempted && !lifecycleEndpoint;
     if (error.response?.status === 401 && accessToken && refreshAllowed && refreshHandler) {

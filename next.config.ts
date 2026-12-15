@@ -23,6 +23,15 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    const stagingApiOrigin = process.env.SHULEOS_STAGING_API_ORIGIN;
+    if (!stagingApiOrigin) return [];
+    const origin = new URL(stagingApiOrigin);
+    if (origin.protocol !== "https:" || !origin.hostname.endsWith(".onrender.com")) {
+      throw new Error("SHULEOS_STAGING_API_ORIGIN must point to the Render HTTPS API service.");
+    }
+    return [{ source: "/api/:path*", destination: origin.origin + "/api/:path*" }];
+  },
   async headers() {
     return [{
       source: "/:path*",
